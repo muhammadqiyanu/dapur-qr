@@ -578,6 +578,54 @@ export default function AdminDashboardPage() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        {/* Notifikasi Realtime Masuk */}
+        {realtimeBanner && (
+          <div className="p-4 rounded-2xl bg-amber-600 text-white font-bold text-sm flex items-center gap-3 shadow-lg animate-pulse">
+            <BellRing className="w-5 h-5 shrink-0" />
+            <span>{realtimeBanner}</span>
+          </div>
+        )}
+
+        {/* Alert Panggilan Bantuan Pelayan dari Meja */}
+        {assistCalls.length > 0 && (
+          <div className="p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 space-y-2.5 shadow-xs">
+            <div className="flex items-center gap-2 text-rose-800 font-extrabold text-xs uppercase tracking-wider">
+              <Bell className="w-4 h-4 animate-bounce" />
+              <span>Panggilan Bantuan Meja ({assistCalls.length})</span>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {assistCalls.map((call) => (
+                <div
+                  key={call.id}
+                  className="p-3 rounded-xl bg-white border border-rose-200 flex items-center justify-between gap-2 shadow-2xs"
+                >
+                  <div>
+                    <span className="inline-block px-2.5 py-0.5 rounded-md bg-rose-600 text-white text-[11px] font-extrabold">
+                      Meja #{normalizeTableNum(call.table_number)}
+                    </span>
+                    <p className="font-bold text-xs text-slate-900 mt-1">
+                      {call.customer_name.replace('🔔 BANTUAN: ', '')}
+                    </p>
+                    <p className="text-[10px] text-slate-400">
+                      {new Date(call.created_at).toLocaleTimeString('id-ID', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}{' '}
+                      WIB
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => resolveAssistanceCall(call.id)}
+                    className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-600 text-white text-[11px] font-bold flex items-center gap-1 transition"
+                  >
+                    <Check className="w-3.5 h-3.5" /> Selesai
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Ringkasan Metrik + Filter Export Excel */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="p-5 bg-white rounded-2xl border border-slate-200 flex items-start justify-between gap-2">
