@@ -1138,10 +1138,11 @@ export default function AdminDashboardPage() {
   const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
   const [editingPriceVal, setEditingPriceVal] = useState<string>('');
 
-  // State QR Generator
-  const [qrTable, setQrTable] = useState('1');
+  // State QR Generator (dimulai kosong agar bebas diketik)
+  const [qrTable, setQrTable] = useState('');
   const [baseUrl, setBaseUrl] = useState('https://dapur-qr.vercel.app');
   const qrWrapperRef = useRef<HTMLDivElement>(null);
+  const activeQrTable = qrTable || '1';
 
   // Helper bunyi notifikasi via Web Audio API
   const playChime = (forcePlay = false) => {
@@ -1307,7 +1308,7 @@ export default function AdminDashboardPage() {
     const pngUrl = canvas.toDataURL('image/png');
     const link = document.createElement('a');
     link.href = pngUrl;
-    link.download = \`QR-Meja-\${qrTable}.png\`;
+    link.download = \`QR-Meja-\${activeQrTable}.png\`;
     link.click();
   }
 
@@ -2205,8 +2206,9 @@ export default function AdminDashboardPage() {
                 type="text"
                 inputMode="numeric"
                 value={qrTable}
-                onChange={(e) => setQrTable(normalizeTableNum(e.target.value.replace(/[^0-9]/g, '')))}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 font-bold text-center text-base"
+                onChange={(e) => setQrTable(e.target.value.replace(/[^0-9]/g, '').replace(/^0+(?=\\d)/, ''))}
+                placeholder="Ketik nomor meja (contoh: 20)"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 font-bold text-center text-base focus:outline-none focus:border-slate-900"
               />
             </div>
 
@@ -2215,17 +2217,17 @@ export default function AdminDashboardPage() {
               className="p-6 bg-slate-50 rounded-2xl border border-slate-200 inline-flex flex-col items-center"
             >
               <QRCodeCanvas
-                value={\`\${baseUrl}/order/\${qrTable}\`}
+                value={\`\${baseUrl}/order/\${activeQrTable}\`}
                 size={200}
                 bgColor="#ffffff"
                 fgColor="#0f172a"
                 level="H"
               />
               <span className="mt-3 font-extrabold text-sm text-slate-900">
-                MEJA #{qrTable} — SCAN UNTUK PESAN
+                MEJA #{activeQrTable} — SCAN UNTUK PESAN
               </span>
               <span className="text-[11px] text-slate-400 mt-0.5 break-all">
-                {\`\${baseUrl}/order/\${qrTable}\`}
+                {\`\${baseUrl}/order/\${activeQrTable}\`}
               </span>
             </div>
 
@@ -2233,7 +2235,7 @@ export default function AdminDashboardPage() {
               onClick={downloadQrPng}
               className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition"
             >
-              <Download className="w-4 h-4" /> Download QR PNG (Meja #{qrTable})
+              <Download className="w-4 h-4" /> Download QR PNG (Meja #{activeQrTable})
             </button>
           </div>
         )}
