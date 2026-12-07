@@ -43,20 +43,20 @@ interface ReceiptSnapshot {
   promoCode?: string;
   total: number;
 }
+const BEST_SELLER_TAG = '⭐ Best Seller';
 
-const BEST_SELLER_NAMES = [
-  'Kopi Susu Gula Aren',
-  'Chicken Katsu Curry Rice',
-  'Matcha Oat Latte',
-  'Beef Gyudon Rice Bowl',
-];
+function isMenuBestSeller(menu: MenuItem): boolean {
+  const byTag = (menu.description || '').includes(BEST_SELLER_TAG);
+  const byLegacy = BEST_SELLER_NAMES.some(
+    (b) => b.toLowerCase() === menu.name.toLowerCase()
+  );
+  return byTag || byLegacy;
+}
 
-const QUICK_VARIANTS: Record<string, string[]> = {
-  Coffee: ['Ice', 'Hot', 'Less Sugar', 'Extra Shot'],
-  'Non-Coffee': ['Ice', 'Hot', 'Less Sugar', 'Less Ice'],
-  Food: ['Tidak Pedas', 'Sedang', 'Extra Pedas'],
-  Snack: ['Saus Terpisah', 'Extra Saus', 'Hangat'],
-};
+function cleanMenuDescription(desc: string | null): string {
+  if (!desc) return '';
+  return desc.replace(BEST_SELLER_TAG, '').replace(/^s*•s*|s*•s*$/g, '').trim();
+}
 
 function OrderContent() {
   const params = useParams();
@@ -549,9 +549,8 @@ function OrderContent() {
           <div className="space-y-3">
             {filteredMenus.map((menu) => {
               const inCart = cart.find((c) => c.menu.id === menu.id);
-              const isBestSeller = BEST_SELLER_NAMES.some(
-                (b) => b.toLowerCase() === menu.name.toLowerCase()
-              );
+              const isBestSeller = isMenuBestSeller(menu);
+              const displayDesc = cleanMenuDescription(menu.description);
               return (
                 <div
                   key={menu.id}
@@ -583,7 +582,7 @@ function OrderContent() {
                     </div>
                     <h3 className="font-bold text-sm text-slate-900 mt-1 truncate">{menu.name}</h3>
                     <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">
-                      {menu.description}
+                      {displayDesc}
                     </p>
                     <div className="flex items-center justify-between mt-2">
                       <span className="font-extrabold text-sm text-slate-900">

@@ -30,9 +30,25 @@ import {
   Flame,
   AlertTriangle,
   Ban,
+  Star,
 } from 'lucide-react';
 
 const STAFF_PIN = '1234';
+const BEST_SELLER_TAG = '⭐ Best Seller';
+const LEGACY_BEST_SELLERS = [
+  'Kopi Susu Gula Aren',
+  'Chicken Katsu Curry Rice',
+  'Matcha Oat Latte',
+  'Beef Gyudon Rice Bowl',
+];
+
+function checkMenuBestSeller(menu: MenuItem): boolean {
+  return (
+    (menu.description || '').includes(BEST_SELLER_TAG) ||
+    LEGACY_BEST_SELLERS.some((b) => b.toLowerCase() === menu.name.toLowerCase())
+  );
+}
+
 const TABLE_NUMBERS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
 
 function normalizeTableNum(val: string) {
@@ -78,6 +94,7 @@ export default function AdminDashboardPage() {
   const [newPrice, setNewPrice] = useState('');
   const [newDesc, setNewDesc] = useState('');
   const [newImg, setNewImg] = useState('');
+  const [newIsBestSeller, setNewIsBestSeller] = useState(false);
 
   // State Edit Harga Cepat
   const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
@@ -207,11 +224,14 @@ export default function AdminDashboardPage() {
     e.preventDefault();
     if (!newName.trim() || !newPrice) return;
 
+    const baseDesc = newDesc.trim() || 'Menu spesial DapurQR';
+    const finalDesc = newIsBestSeller ? `${BEST_SELLER_TAG} • ${baseDesc}` : baseDesc;
+
     await supabase.from('menus').insert({
       name: newName.trim(),
       category: newCategory,
       price: parseInt(newPrice, 10),
-      description: newDesc.trim() || 'Menu spesial DapurQR',
+      description: finalDesc,
       image_url:
         newImg.trim() ||
         'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80',
@@ -222,6 +242,23 @@ export default function AdminDashboardPage() {
     setNewPrice('');
     setNewDesc('');
     setNewImg('');
+    setNewIsBestSeller(false);
+    fetchMenus();
+  }
+
+  async function toggleMenuBestSeller(menu: MenuItem) {
+    const currentlyBest = (menu.description || '').includes(BEST_SELLER_TAG);
+    const cleaned = (menu.description || '')
+      .replace(BEST_SELLER_TAG, '')
+      .replace(/^s*•s*|s*•s*$/g, '')
+      .trim();
+    const nextDesc = currentlyBest
+      ? cleaned || 'Menu spesial DapurQR'
+      : cleaned
+      ? `${BEST_SELLER_TAG} • ${cleaned}`
+      : BEST_SELLER_TAG;
+
+    await supabase.from('menus').update({ description: nextDesc }).eq('id', menu.id);
     fetchMenus();
   }
 
@@ -1065,6 +1102,17 @@ export default function AdminDashboardPage() {
                   className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm"
                 />
               </div>
+              <label className="flex items-center gap-2.5 p-2.5 rounded-xl bg-purple-50/70 border border-purple-200 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={newIsBestSeller}
+                  onChange={(e) => setNewIsBestSeller(e.target.checked)}
+                  className="w-4 h-4 accent-purple-600 rounded"
+                />
+                <span className="text-xs font-bold text-purple-900 flex items-center gap-1">
+                  <Star className="w-3.5 h-3.5 fill-purple-600 text-purple-600" /> Tandai sebagai Best Seller
+                </span>
+              </label>
               <button
                 type="submit"
                 className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5"
@@ -1095,16 +1143,9 @@ export default function AdminDashboardPage() {
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
                         menuCategoryFilter === cat
                           ? 'bg-slate-900 text-white'
-                          : 'bg-white border border-slate-200 text-slate-600'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {filteredAdminMenus.map((menu) => (
+              {filteredAdminMenus.map((menu) => {
+                const isBest = checkMenuBestSeller(menu);
+                return (
                 <div
                   key={menu.id}
                   className="p-4 bg-white rounded-2xl border border-slate-200 flex items-center justify-between gap-4"
@@ -1119,9 +1160,16 @@ export default function AdminDashboardPage() {
                       className="w-14 h-14 rounded-xl object-cover bg-slate-100"
                     />
                     <div>
-                      <span className="text-[10px] font-bold uppercase text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
-                        {menu.category}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-bold uppercase text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
+                          {menu.category}
+                        </span>
+                        {isBest && (
+                          <span className="text-[10px] font-bold uppercase text-purple-700 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded">
+                            ★ Best Seller
+                          </span>
+                        )}
+                      </div>
                       <h3 className="font-bold text-sm text-slate-900 mt-0.5">{menu.name}</h3>
 
                       {editingPriceId === menu.id ? (
@@ -1161,6 +1209,19 @@ export default function AdminDashboardPage() {
 
                   <div className="flex items-center gap-2">
                     <button
+                      type="button"
+                      onClick={() => toggleMenuBestSeller(menu)}
+                      title={isBest ? 'Hapus Badge Best Seller' : 'Jadikan Best Seller'}
+                      className={`px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition ${
+                        isBest
+                          ? 'bg-purple-50 text-purple-700 border border-purple-200'
+                          : 'bg-slate-50 text-slate-500 border border-slate-200 hover:text-purple-700'
+                      }`}
+                    >
+                      <Star className={`w-3.5 h-3.5 ${isBest ? 'fill-purple-600 text-purple-600' : ''}`} />
+                      <span className="hidden sm:inline">Best</span>
+                    </button>
+                    <button
                       onClick={() => toggleMenuStock(menu)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                         menu.is_available
@@ -1178,7 +1239,8 @@ export default function AdminDashboardPage() {
                     </button>
                   </div>
                 </div>
-              ))}
+              );
+              })}
             </div>
           </div>
         )}
