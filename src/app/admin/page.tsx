@@ -1169,18 +1169,21 @@ export default function AdminDashboardPage() {
                 level="H"
               />
               <span className="mt-3 font-extrabold text-sm text-slate-900">
-                MEJA #{activeQrTable} — SCAN UNTUK PESAN
+                {qrTable ? `MEJA #${qrTable} — SCAN UNTUK PESAN` : 'KETIK NOMOR MEJA DI ATAS'}
               </span>
               <span className="text-[11px] text-slate-400 mt-0.5 break-all">
-                {`${baseUrl}/order/${activeQrTable}`}
+                {qrTable ? `${baseUrl}/order/${qrTable}` : `${baseUrl}/order/...`}
               </span>
             </div>
 
             <button
+              type="button"
+              disabled={!qrTable}
               onClick={downloadQrPng}
-              className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition"
+              className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center justify-center gap-2 transition"
             >
-              <Download className="w-4 h-4" /> Download QR PNG (Meja #{activeQrTable})
+              <Download className="w-4 h-4" />{' '}
+              {qrTable ? `Download QR PNG (Meja #${qrTable})` : 'Download QR PNG'}
             </button>
           </div>
         )}
