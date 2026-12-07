@@ -2177,15 +2177,146 @@ export default function AdminDashboardPage() {
                       {menu.is_available ? 'Tersedia' : 'Stok Habis'}
                     </button>
                     <button
-      <div className="flex flex-col sm:flex-row gap-2">
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-sans font-bold flex items-center justify-center gap-1.5 transition"
-        >
-          <Printer className="w-4 h-4" /> Cetak Struk Sekarang
-        </button>
-      </div>
+                      onClick={() => deleteMenu(menu.id)}
+                      className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ================= TAB 4: QR CODE GENERATOR ================= */}
+        {activeTab === 'qr' && (
+          <div className="max-w-md mx-auto p-6 bg-white rounded-3xl border border-slate-200 text-center space-y-5 shadow-xs">
+            <div>
+              <h2 className="font-extrabold text-lg text-slate-900">Generator QR Code Meja</h2>
+              <p className="text-xs text-slate-500 mt-1">
+                Masukkan nomor meja untuk membuat stiker QR Code siap cetak.
+              </p>
+            </div>
+
+            <div className="text-left">
+              <label className="block text-xs font-bold text-slate-700 mb-1">Nomor Meja</label>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={qrTable}
+                onChange={(e) => setQrTable(normalizeTableNum(e.target.value.replace(/[^0-9]/g, '')))}
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 font-bold text-center text-base"
+              />
+            </div>
+
+            <div
+              ref={qrWrapperRef}
+              className="p-6 bg-slate-50 rounded-2xl border border-slate-200 inline-flex flex-col items-center"
+            >
+              <QRCodeCanvas
+                value={\`\${baseUrl}/order/\${qrTable}\`}
+                size={200}
+                bgColor="#ffffff"
+                fgColor="#0f172a"
+                level="H"
+              />
+              <span className="mt-3 font-extrabold text-sm text-slate-900">
+                MEJA #{qrTable} — SCAN UNTUK PESAN
+              </span>
+              <span className="text-[11px] text-slate-400 mt-0.5 break-all">
+                {\`\${baseUrl}/order/\${qrTable}\`}
+              </span>
+            </div>
+
+            <button
+              onClick={downloadQrPng}
+              className="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition"
+            >
+              <Download className="w-4 h-4" /> Download QR PNG (Meja #{qrTable})
+            </button>
+          </div>
+        )}
+      </main>
+
+      {/* Modal Konfirmasi Pembatalan Order */}
+      {cancelTargetOrder && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-sm rounded-3xl p-6 space-y-4 shadow-2xl">
+            <div className="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              <Ban className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-extrabold text-base text-slate-900">Batalkan Pesanan Ini?</h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Pesanan dari <strong>{cancelTargetOrder.customer_name}</strong> (Meja #{cancelTargetOrder.table_number}) senilai{' '}
+                <strong>{formatRupiah(cancelTargetOrder.total_amount)}</strong> akan dihapus permanen.
+              </p>
+            </div>
+            <div className="flex gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setCancelTargetOrder(null)}
+                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              >
+                Kembali
+              </button>
+              <button
+                type="button"
+                onClick={confirmCancelOrder}
+                className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"
+              >
+                Ya, Batalkan Order
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Cetak Struk Kasir */}
+      {printOrder && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white w-full max-w-xs rounded-3xl p-5 space-y-4 shadow-2xl font-mono text-xs text-slate-800">
+            <div className="flex items-center justify-between border-b border-dashed border-slate-300 pb-3 font-sans">
+              <div>
+                <h3 className="font-extrabold text-sm text-slate-900">DAPURQR POS RECEIPT</h3>
+                <p className="text-[11px] text-slate-500">Meja #{printOrder.table_number} • {printOrder.customer_name}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPrintOrder(null)}
+                className="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-1.5 border-b border-dashed border-slate-300 pb-3">
+              {printOrder.order_items?.map((item, idx) => (
+                <div key={idx} className="flex justify-between">
+                  <span>{item.quantity}x {item.menu_name}</span>
+                  <span className="font-bold">{formatRupiah(item.subtotal)}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex justify-between text-sm font-extrabold text-slate-900">
+              <span>TOTAL ({printOrder.payment_status})</span>
+              <span>{formatRupiah(printOrder.total_amount)}</span>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-sans font-bold flex items-center justify-center gap-1.5 transition"
+              >
+                <Printer className="w-4 h-4" /> Cetak Struk Sekarang
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
