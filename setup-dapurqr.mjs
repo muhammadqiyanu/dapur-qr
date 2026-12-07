@@ -46,6 +46,21 @@ interface ReceiptSnapshot {
   promoCode?: string;
   total: number;
 }
+
+const QUICK_VARIANTS: Record<string, string[]> = {
+  Coffee: ['Ice', 'Hot', 'Less Sugar', 'Extra Shot'],
+  'Non-Coffee': ['Ice', 'Hot', 'Less Sugar'],
+  Food: ['Tidak Pedas', 'Sedang', 'Pedas', 'Pisah Sambal'],
+  Snack: ['Extra Saus', 'Tanpa Mayo'],
+};
+
+const BEST_SELLER_NAMES = [
+  'Kopi Susu Gula Aren',
+  'Chicken Katsu Curry Rice',
+  'Matcha Oat Latte',
+  'Beef Gyudon Rice Bowl',
+];
+
 const BEST_SELLER_TAG = '⭐ Best Seller';
 
 function isMenuBestSeller(menu: MenuItem): boolean {
@@ -2197,6 +2212,15 @@ export default function AdminDashboardPage() {
                       className={\`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition \${
                         menuCategoryFilter === cat
                           ? 'bg-slate-900 text-white'
+                          : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                      }\`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {filteredAdminMenus.map((menu) => {
                 const isBest = checkMenuBestSeller(menu);
                 return (

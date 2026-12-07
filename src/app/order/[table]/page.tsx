@@ -43,6 +43,21 @@ interface ReceiptSnapshot {
   promoCode?: string;
   total: number;
 }
+
+const QUICK_VARIANTS: Record<string, string[]> = {
+  Coffee: ['Ice', 'Hot', 'Less Sugar', 'Extra Shot'],
+  'Non-Coffee': ['Ice', 'Hot', 'Less Sugar'],
+  Food: ['Tidak Pedas', 'Sedang', 'Pedas', 'Pisah Sambal'],
+  Snack: ['Extra Saus', 'Tanpa Mayo'],
+};
+
+const BEST_SELLER_NAMES = [
+  'Kopi Susu Gula Aren',
+  'Chicken Katsu Curry Rice',
+  'Matcha Oat Latte',
+  'Beef Gyudon Rice Bowl',
+];
+
 const BEST_SELLER_TAG = '⭐ Best Seller';
 
 function isMenuBestSeller(menu: MenuItem): boolean {

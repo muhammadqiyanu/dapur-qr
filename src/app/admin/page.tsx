@@ -1143,6 +1143,15 @@ export default function AdminDashboardPage() {
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
                         menuCategoryFilter === cat
                           ? 'bg-slate-900 text-white'
+                          : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {filteredAdminMenus.map((menu) => {
                 const isBest = checkMenuBestSeller(menu);
                 return (
